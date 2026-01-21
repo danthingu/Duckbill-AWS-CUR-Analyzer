@@ -1,0 +1,71 @@
+{
+  "discounts": [
+    {
+      "name": "AmazonS3 Standard",
+      "discount_percentage": 0.12,
+      "service_codes": ["AmazonS3"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    },
+    {
+      "name": "AmazonEC2 Standard",
+      "discount_percentage": 0.5,
+      "service_codes": ["AmazonEC2"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    },
+    {
+      "name": "AWSDataTransfer Standard",
+      "discount_percentage": 0.3,
+      "service_codes": ["AWSDataTransfer"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    },
+    {
+      "name": "AWSGlue Standard",
+      "discount_percentage": 0.05,
+      "service_codes": ["AWSGlue"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    },
+    {
+      "name": "AmazonGuardDuty Standard",
+      "discount_percentage": 0.75,
+      "service_codes": ["AmazonGuardDuty"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    }
+  ],
+  "rates": [
+    {
+      "name": "AWSGlue Flat Rate",
+      "rate_per_unit": 0.4,
+      "service_codes": ["AWSGlue"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    },
+    {
+      "name": "AmazonCloudWatch Flat Rate",
+      "rate_per_unit": 0.01,
+      "service_codes": ["AmazonCloudWatch"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    },
+    {
+      "name": "AmazonS3 Bulk Rate",
+      "rate_per_unit": 0.02,
+      "service_codes": ["AmazonS3"],
+      "instance_type_families": [],
+      "operating_systems": [],
+      "regions": []
+    }
+  ],
+  "commitments": []
+}

@@ -1,0 +1,3 @@
+product_servicecode,product_instance_type_family,product_operating_system,product_region,line_item_unblended_cost,line_item_usage_amount
+AmazonS3,,,us-east-1,100,10
+AmazonEC2,m5,Linux,us-east-1,80,20

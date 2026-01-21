@@ -1,0 +1,14 @@
+[project]
+name = "aws-cur-analysis"
+version = "0.1.0"
+description = "AWS Cost & Usage Report analysis API"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "duckdb",
+    "psycopg[binary,pool]",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]

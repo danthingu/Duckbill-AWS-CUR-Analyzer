@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Cost Analysis Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <h1>AWS Cost Analysis</h1>
+            </div>
+            <p class="subtitle">Cost & Usage Report Dashboard</p>
+        </header>
+
+        <section class="blended-rate-card">
+            <div class="card-header">
+                <h2>Blended Discount Rate</h2>
+                <span class="badge">All Services</span>
+            </div>
+            <div class="rate-display">
+                <span class="rate-value" id="blended-rate">--</span>
+                <span class="rate-label">combined savings</span>
+            </div>
+            <div class="rate-details">
+                <div class="detail-item">
+                    <span class="detail-label">Total Undiscounted</span>
+                    <span class="detail-value" id="total-undiscounted">$--</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total Discounted</span>
+                    <span class="detail-value" id="total-discounted">$--</span>
+                </div>
+                <div class="detail-item highlight">
+                    <span class="detail-label">Total Savings</span>
+                    <span class="detail-value" id="total-savings">$--</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="service-analysis">
+            <div class="card-header">
+                <h2>Service Cost Analysis</h2>
+            </div>
+            
+            <div class="service-selector">
+                <label for="service-select">Select AWS Service</label>
+                <div class="select-wrapper">
+                    <select id="service-select">
+                        <option value="">Loading services...</option>
+                    </select>
+                    <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 9l6 6 6-6"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="cost-cards">
+                <div class="cost-card">
+                    <div class="cost-icon undiscounted">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <div class="cost-info">
+                        <span class="cost-label">Undiscounted Cost</span>
+                        <span class="cost-value" id="service-undiscounted">$--</span>
+                    </div>
+                </div>
+                
+                <div class="cost-card">
+                    <div class="cost-icon discounted">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12l2 2 4-4"/>
+                            <circle cx="12" cy="12" r="10"/>
+                        </svg>
+                    </div>
+                    <div class="cost-info">
+                        <span class="cost-label">Discounted Cost</span>
+                        <span class="cost-value" id="service-discounted">$--</span>
+                        <span class="discount-badge" id="service-discount-rate"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="discounts-table">
+            <div class="card-header">
+                <h2>Contracted Discounts</h2>
+                <button class="btn btn-primary" onclick="openDiscountModal()">+ Add Discount</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Discount</th>
+                        <th>Criteria</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="discounts-body">
+                    <tr><td colspan="4">Loading...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="discounts-table rates-table">
+            <div class="card-header">
+                <h2>Contracted Rates</h2>
+                <button class="btn btn-primary" onclick="openRateModal()">+ Add Rate</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Rate</th>
+                        <th>Criteria</th>
+                        <th class="actions-col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="rates-body">
+                    <tr><td colspan="4">Loading...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Discount Modal -->
+        <div id="discount-modal" class="modal" onclick="closeModalOnBackdrop(event, 'discount-modal')">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="discount-modal-title">Add Discount</h3>
+                    <button class="modal-close" onclick="closeDiscountModal()">&times;</button>
+                </div>
+                <form id="discount-form" onsubmit="saveDiscount(event)">
+                    <input type="hidden" id="discount-id">
+                    <div class="form-group">
+                        <label for="discount-name">Name</label>
+                        <input type="text" id="discount-name" required placeholder="e.g., AmazonEC2 Standard">
+                    </div>
+                    <div class="form-group">
+                        <label for="discount-percentage">Discount Percentage (0-1)</label>
+                        <input type="number" id="discount-percentage" required step="0.01" min="0" max="1" placeholder="e.g., 0.5 for 50%">
+                    </div>
+                    <div class="form-group">
+                        <label for="discount-services">Service Codes (comma-separated)</label>
+                        <input type="text" id="discount-services" placeholder="e.g., AmazonEC2, AmazonS3">
+                    </div>
+                    <div class="form-group">
+                        <label for="discount-instance-types">Instance Type Families (comma-separated)</label>
+                        <input type="text" id="discount-instance-types" placeholder="e.g., m5, c5">
+                    </div>
+                    <div class="form-group">
+                        <label for="discount-os">Operating Systems (comma-separated)</label>
+                        <input type="text" id="discount-os" placeholder="e.g., Linux, Windows">
+                    </div>
+                    <div class="form-group">
+                        <label for="discount-regions">Regions (comma-separated)</label>
+                        <input type="text" id="discount-regions" placeholder="e.g., us-east-1, eu-west-1">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeDiscountModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Rate Modal -->
+        <div id="rate-modal" class="modal" onclick="closeModalOnBackdrop(event, 'rate-modal')">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="rate-modal-title">Add Rate</h3>
+                    <button class="modal-close" onclick="closeRateModal()">&times;</button>
+                </div>
+                <form id="rate-form" onsubmit="saveRate(event)">
+                    <input type="hidden" id="rate-id">
+                    <div class="form-group">
+                        <label for="rate-name">Name</label>
+                        <input type="text" id="rate-name" required placeholder="e.g., AWSGlue Flat Rate">
+                    </div>
+                    <div class="form-group">
+                        <label for="rate-per-unit">Rate Per Unit ($)</label>
+                        <input type="number" id="rate-per-unit" required step="0.0001" min="0" placeholder="e.g., 0.40">
+                    </div>
+                    <div class="form-group">
+                        <label for="rate-services">Service Codes (comma-separated)</label>
+                        <input type="text" id="rate-services" placeholder="e.g., AWSGlue">
+                    </div>
+                    <div class="form-group">
+                        <label for="rate-instance-types">Instance Type Families (comma-separated)</label>
+                        <input type="text" id="rate-instance-types" placeholder="e.g., m5, c5">
+                    </div>
+                    <div class="form-group">
+                        <label for="rate-os">Operating Systems (comma-separated)</label>
+                        <input type="text" id="rate-os" placeholder="e.g., Linux, Windows">
+                    </div>
+                    <div class="form-group">
+                        <label for="rate-regions">Regions (comma-separated)</label>
+                        <input type="text" id="rate-regions" placeholder="e.g., us-east-1, eu-west-1">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeRateModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <footer>
+            <p>Data sourced from AWS Cost & Usage Report</p>
+        </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
+
